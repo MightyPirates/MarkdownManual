@@ -45,6 +45,6 @@ public final class ClientSetup {
         final ManualScreenStyle screenStyle = event.getScreenStyle().orElse(ManualScreenStyle.DEFAULT);
 
         final ManualScreen screen = new ManualScreen(model, manualStyle, screenStyle);
-        Minecraft.getInstance().setScreen(screen);
+        Minecraft.getInstance().gui.setScreen(screen);
     }
 }

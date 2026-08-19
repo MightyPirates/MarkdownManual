@@ -1,26 +1,29 @@
 package li.cil.manual.api.render;
 
-import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.renderer.MultiBufferSource;
+import com.mojang.blaze3d.vertex.PoseStack;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.network.chat.Component;
-import org.joml.Matrix4f;
 
 /**
  * Base interface for font renderers.
  */
 public interface FontRenderer {
     /**
-     * Render a string into the specified buffer, for use in world rendering.
+     * Submit a string for world rendering, at the origin of the current transform.
      * <p>
-     * GUI rendering no longer goes through a {@link MultiBufferSource}; use
-     * {@link #draw(GuiGraphics, CharSequence, int)} there instead.
+     * GUI rendering uses a completely separate collector; use
+     * {@link #draw(GuiGraphicsExtractor, CharSequence, int)} there instead.
+     * <p>
+     * Note that submitted geometry is drawn after the extract pass has completed, so
+     * implementations must not retain a reference to a mutable {@code value}.
      *
-     * @param value  the string to render.
-     * @param argb   the color to render the string with.
-     * @param matrix the current transform matrix.
-     * @param buffer the buffer to render the string into.
+     * @param value     the string to render.
+     * @param argb      the color to render the string with.
+     * @param poseStack the current transform stack.
+     * @param collector the collector to submit the string to.
      */
-    void drawInBatch(final CharSequence value, final int argb, final Matrix4f matrix, final MultiBufferSource buffer);
+    void submit(final CharSequence value, final int argb, final PoseStack poseStack, final SubmitNodeCollector collector);
 
     /**
      * Draws a string at the origin of the current transform of the specified graphics context.
@@ -29,7 +32,7 @@ public interface FontRenderer {
      * @param value    the string to render.
      * @param argb     the color to render the string with.
      */
-    void draw(final GuiGraphics graphics, final CharSequence value, final int argb);
+    void draw(final GuiGraphicsExtractor graphics, final CharSequence value, final int argb);
 
     /**
      * Computes the rendered width of the provided character sequence.

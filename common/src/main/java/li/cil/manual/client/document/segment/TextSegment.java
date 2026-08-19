@@ -2,7 +2,7 @@ package li.cil.manual.client.document.segment;
 
 import li.cil.manual.api.render.FontRenderer;
 import li.cil.manual.client.document.DocumentRenderer;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import org.apache.commons.lang3.ArrayUtils;
 
 import javax.annotation.Nullable;
@@ -69,7 +69,7 @@ public class TextSegment extends AbstractSegment {
     }
 
     @Override
-    public Optional<InteractiveSegment> render(final GuiGraphics graphics, final int segmentX, final int lineHeight, final int documentWidth, final int mouseX, final int mouseY) {
+    public Optional<InteractiveSegment> render(final GuiGraphicsExtractor graphics, final int segmentX, final int lineHeight, final int documentWidth, final int mouseX, final int mouseY) {
         final String format = getFormat();
         final float scale = getFontScale() * getScale();
         final int color = getColor();

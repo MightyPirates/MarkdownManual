@@ -1,7 +1,7 @@
 package li.cil.manual.client.document.segment.render;
 
 import li.cil.manual.api.render.ContentRenderer;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.world.item.ItemStack;
 
 public final class ItemStackContentRenderer implements ContentRenderer {
@@ -33,7 +33,7 @@ public final class ItemStackContentRenderer implements ContentRenderer {
     }
 
     @Override
-    public void render(final GuiGraphics graphics, final int mouseX, final int mouseY) {
+    public void render(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY) {
         final int index = (int) (System.currentTimeMillis() % (CYCLE_SPEED * stacks.length)) / CYCLE_SPEED;
         final ItemStack stack = stacks[index];
 
@@ -45,7 +45,7 @@ public final class ItemStackContentRenderer implements ContentRenderer {
         pose.pushMatrix();
         pose.scale(scaleX, scaleY);
 
-        graphics.renderFakeItem(stack, 0, 0);
+        graphics.fakeItem(stack, 0, 0);
 
         pose.popMatrix();
     }

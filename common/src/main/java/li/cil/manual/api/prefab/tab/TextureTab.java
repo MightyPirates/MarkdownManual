@@ -1,6 +1,6 @@
 package li.cil.manual.api.prefab.tab;
 
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -19,7 +19,7 @@ public final class TextureTab extends AbstractTab {
     }
 
     @Override
-    public void renderIcon(final GuiGraphics graphics) {
+    public void renderIcon(final GuiGraphicsExtractor graphics) {
         graphics.blit(RenderPipelines.GUI_TEXTURED, location, 0, 0, 0, 0, 16, 16, 16, 16);
     }
 }

@@ -1,12 +1,14 @@
 package li.cil.manual.api.prefab.renderer;
 
+import com.mojang.blaze3d.vertex.PoseStack;
 import li.cil.manual.api.render.FontRenderer;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.renderer.LightTexture;
-import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.network.chat.Component;
-import org.joml.Matrix4f;
+import net.minecraft.network.chat.Style;
+import net.minecraft.util.FormattedCharSequence;
+import net.minecraft.util.LightCoordsUtil;
 
 /**
  * Implementation of the {@link FontRenderer} interface using the default Minecraft font renderer.
@@ -19,13 +21,14 @@ public final class MinecraftFontRenderer implements FontRenderer {
     }
 
     @Override
-    public void drawInBatch(final CharSequence value, final int argb, final Matrix4f matrix, final MultiBufferSource buffer) {
-        font.drawInBatch(value.toString(), 0, 0, argb, false, matrix, buffer, Font.DisplayMode.NORMAL, 0, LightTexture.pack(0xF, 0xF));
+    public void submit(final CharSequence value, final int argb, final PoseStack poseStack, final SubmitNodeCollector collector) {
+        final FormattedCharSequence text = FormattedCharSequence.forward(value.toString(), Style.EMPTY);
+        collector.submitText(poseStack, 0, 0, text, false, Font.DisplayMode.NORMAL, LightCoordsUtil.FULL_BRIGHT, argb, 0, 0);
     }
 
     @Override
-    public void draw(final GuiGraphics graphics, final CharSequence value, final int argb) {
-        graphics.drawString(font, value.toString(), 0, 0, argb, false);
+    public void draw(final GuiGraphicsExtractor graphics, final CharSequence value, final int argb) {
+        graphics.text(font, value.toString(), 0, 0, argb, false);
     }
 
     @Override

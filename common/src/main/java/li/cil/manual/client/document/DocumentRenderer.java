@@ -4,7 +4,7 @@ import li.cil.manual.api.ManualModel;
 import li.cil.manual.api.ManualStyle;
 import li.cil.manual.api.content.Document;
 import li.cil.manual.client.document.segment.*;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.resources.Identifier;
 import org.apache.commons.lang3.StringUtils;
 
@@ -173,7 +173,7 @@ public final class DocumentRenderer {
      * @param mouseY   the y position of the mouse relative to the document.
      * @return the interactive segment being hovered, if any.
      */
-    public Optional<InteractiveSegment> render(final GuiGraphics graphics, final int scrollY, final int width, final int height, final int mouseX, final int mouseY) {
+    public Optional<InteractiveSegment> render(final GuiGraphicsExtractor graphics, final int scrollY, final int width, final int height, final int mouseX, final int mouseY) {
         if (root == null) {
             return Optional.empty();
         }

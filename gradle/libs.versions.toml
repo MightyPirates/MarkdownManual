@@ -1,20 +1,17 @@
 [versions]
-minecraft = "1.21.11"
-parchment-minecraft = "1.21.11"
-parchment-mappings = "2025.12.20"
+minecraft = "26.2"
 
-architectury = "19.0.1"
+architectury = "21.0.7"
 
-fabric-loader = "0.18.2"
-fabric-api = "0.141.6+1.21.11"
+fabric-loader = "0.19.3"
+fabric-api = "0.156.0+26.2"
 
-neoforge-platform = "21.11.42"
+neoforge-platform = "26.2.0.53-beta"
 neoforge-loader = "1"
 
 [plugins]
-loom = { id = "dev.architectury.loom", version = "1.13-SNAPSHOT" }
-architectury = { id = "architectury-plugin", version = "3.4-SNAPSHOT" }
-shadow = { id = "com.gradleup.shadow", version = "9.4.1" }
+loom = { id = "dev.architectury.loom-no-remap", version = "1.17-SNAPSHOT" }
+architectury = { id = "architectury-plugin", version = "3.5-SNAPSHOT" }
 spotless = { id = "com.diffplug.spotless", version = "6.22.0" }
 
 [libraries]

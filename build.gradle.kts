@@ -1,12 +1,9 @@
-import com.github.jengelman.gradle.plugins.shadow.tasks.ShadowJar
 import net.fabricmc.loom.api.LoomGradleExtensionAPI
-import net.fabricmc.loom.task.RemapJarTask
 
 plugins {
     java
     alias(libs.plugins.architectury)
     alias(libs.plugins.loom) apply false
-    alias(libs.plugins.shadow) apply false
     alias(libs.plugins.spotless)
 }
 
@@ -38,14 +35,10 @@ subprojects {
     }
 
     configure<LoomGradleExtensionAPI> {
-        silentMojangMappingsLicense()
+        noIntermediateMappings()
     }
 
     repositories {
-        exclusiveContent {
-            forRepository { maven("https://maven.parchmentmc.org") }
-            filter { includeGroupByRegex("org\\.parchmentmc.*") }
-        }
         exclusiveContent {
             forRepository { maven("https://cursemaven.com") }
             filter { includeGroup("curse.maven") }
@@ -54,18 +47,12 @@ subprojects {
 
     dependencies {
         "minecraft"(rootProject.libs.minecraft)
-        val loom = project.extensions.getByName<LoomGradleExtensionAPI>("loom")
-        "mappings"(loom.layered {
-            officialMojangMappings()
-            parchment("org.parchmentmc.data:parchment-${rootProject.libs.versions.parchment.minecraft.get()}:${rootProject.libs.versions.parchment.mappings.get()}@zip")
-        })
         "compileOnly"("com.google.code.findbugs:jsr305:3.0.2")
     }
 
     java {
-        toolchain.languageVersion.set(JavaLanguageVersion.of(21))
-        sourceCompatibility = JavaVersion.VERSION_21
-        targetCompatibility = JavaVersion.VERSION_21
+        sourceCompatibility = JavaVersion.VERSION_25
+        targetCompatibility = JavaVersion.VERSION_25
     }
 
     configure<PmdExtension> {
@@ -86,14 +73,14 @@ subprojects {
 
     tasks {
         jar {
-            from("LICENSE") {
+            from(rootProject.file("LICENSE")) {
                 rename { "${it}_${modId}" }
             }
         }
 
         withType<JavaCompile>().configureEach {
             options.encoding = "utf-8"
-            options.release.set(21)
+            options.release.set(25)
             options.compilerArgs.addAll(
                 listOf(
                     "-Xlint:all,-processing,-serial,-classfile,-this-escape",
@@ -119,15 +106,13 @@ val projectConfigurations = mapOf(
 
 for (platform in enabledPlatforms.split(',')) {
     project(":$platform") {
-        apply(plugin = rootProject.libs.plugins.shadow.get().pluginId)
-
         architectury {
             platformSetupLoomIde()
             loader(platform)
         }
 
         val common: Configuration by configurations.creating
-        val shadowBundle: Configuration by configurations.creating
+        val commonBundle: Configuration by configurations.creating
 
         configurations {
             common.isCanBeResolved = true
@@ -137,13 +122,13 @@ for (platform in enabledPlatforms.split(',')) {
             runtimeClasspath.get().extendsFrom(common)
             getByName("development${projectConfigurations[platform]}").extendsFrom(common)
 
-            shadowBundle.isCanBeResolved = true
-            shadowBundle.isCanBeConsumed = false
+            commonBundle.isCanBeResolved = true
+            commonBundle.isCanBeConsumed = false
         }
 
         dependencies {
-            common(project(path = ":common", configuration = "namedElements")) { isTransitive = false }
-            shadowBundle(
+            common(project(path = ":common")) { isTransitive = false }
+            commonBundle(
                 project(
                     path = ":common",
                     configuration = "transformProduction${projectConfigurations[platform]}"
@@ -152,28 +137,12 @@ for (platform in enabledPlatforms.split(',')) {
         }
 
         tasks {
-            withType<ShadowJar> {
-                exclude("architectury.common.json")
-                configurations = listOf(shadowBundle)
-                archiveClassifier.set("dev-shadow")
-            }
-
-            withType<RemapJarTask> {
-                val shadowJarTask = getByName<ShadowJar>("shadowJar")
-                inputFile.set(shadowJarTask.archiveFile)
-                dependsOn(shadowJarTask)
-                archiveClassifier.set(null as String?)
-            }
-
             jar {
-                archiveClassifier.set("dev")
+                duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+                from(commonBundle.elements.map { jars -> jars.map { zipTree(it) } })
+                exclude("architectury.common.json")
             }
         }
-
-        (components["java"] as AdhocComponentWithVariants)
-            .withVariantsFromConfiguration(configurations["shadowRuntimeElements"]) {
-                skip()
-            }
     }
 }
 

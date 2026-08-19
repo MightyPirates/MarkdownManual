@@ -1,12 +1,7 @@
-val modId: String by project
 val minecraftVersion: String = libs.versions.minecraft.get()
 val neoforgeVersion: String = libs.versions.neoforge.platform.get()
 val neoforgeLoaderVersion: String = libs.versions.neoforge.loader.get()
 val architecturyVersion: String = libs.versions.architectury.get()
-
-loom {
-    accessWidenerPath.set(project(":common").loom.accessWidenerPath)
-}
 
 repositories {
     maven("https://maven.neoforged.net/releases")
@@ -14,7 +9,7 @@ repositories {
 
 dependencies {
     neoForge(libs.neoforge.platform)
-    modImplementation(libs.neoforge.architectury)
+    implementation(libs.neoforge.architectury)
 }
 
 tasks {
@@ -30,9 +25,5 @@ tasks {
         filesMatching("META-INF/neoforge.mods.toml") {
             expand(properties)
         }
-    }
-
-    remapJar {
-        atAccessWideners.add("${modId}.accesswidener")
     }
 }

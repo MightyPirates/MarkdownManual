@@ -3,7 +3,7 @@ package li.cil.manual.client.document.segment.render;
 import com.mojang.blaze3d.platform.NativeImage;
 import li.cil.manual.api.render.ContentRenderer;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.texture.AbstractTexture;
 import net.minecraft.client.renderer.texture.SimpleTexture;
@@ -49,7 +49,7 @@ public class TextureContentRenderer implements ContentRenderer {
     }
 
     @Override
-    public void render(final GuiGraphics graphics, final int mouseX, final int mouseY) {
+    public void render(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY) {
         graphics.blit(RenderPipelines.GUI_TEXTURED, location,
             0, 0, 0, 0,
             texture.width, texture.height,

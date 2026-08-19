@@ -21,7 +21,7 @@
         "fabric-api": ">=${fabricApiVersion}",
         "architectury": ">=${architecturyVersion}",
         "minecraft": "${minecraftVersion}",
-        "java": ">=21"
+        "java": ">=25"
     },
     "custom": {
         "mc-publish": {

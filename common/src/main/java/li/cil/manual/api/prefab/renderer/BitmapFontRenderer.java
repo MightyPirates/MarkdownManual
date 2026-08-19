@@ -1,16 +1,17 @@
 package li.cil.manual.api.prefab.renderer;
 
+import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import it.unimi.dsi.fastutil.chars.Char2IntMap;
 import it.unimi.dsi.fastutil.chars.Char2IntOpenHashMap;
 import li.cil.manual.api.render.FontRenderer;
-import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.renderer.LightTexture;
-import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
+import net.minecraft.util.LightCoordsUtil;
 import org.joml.Matrix4f;
 
 import java.util.Optional;
@@ -27,7 +28,7 @@ public abstract class BitmapFontRenderer implements FontRenderer {
     private final float U_STEP = (charWidth() + getGapU()) / (float) getResolution();
     private final float V_STEP = (lineHeight() + getGapV()) / (float) getResolution();
 
-    private static final int FULL_BRIGHT = LightTexture.pack(0xF, 0xF);
+    private static final int FULL_BRIGHT = LightCoordsUtil.FULL_BRIGHT;
 
     protected BitmapFontRenderer() {
         CHAR_MAP = new Char2IntOpenHashMap();
@@ -43,21 +44,22 @@ public abstract class BitmapFontRenderer implements FontRenderer {
      * {@inheritDoc}
      */
     @Override
-    public void drawInBatch(final CharSequence value, final int argb, final Matrix4f matrix, final MultiBufferSource bufferFactory) {
-        final VertexConsumer buffer = bufferFactory.getBuffer(RenderTypes.text(getTextureLocation()));
-
-        float tx = 0f;
-        for (int i = 0; i < value.length(); i++) {
-            drawChar(matrix, buffer, argb, tx, value.charAt(i));
-            tx += charWidth() + getGapU();
-        }
+    public void submit(final CharSequence value, final int argb, final PoseStack poseStack, final SubmitNodeCollector collector) {
+        final String text = value.toString();
+        collector.submitCustomGeometry(poseStack, RenderTypes.text(getTextureLocation()), (pose, buffer) -> {
+            float tx = 0f;
+            for (int i = 0; i < text.length(); i++) {
+                drawChar(pose.pose(), buffer, argb, tx, text.charAt(i));
+                tx += charWidth() + getGapU();
+            }
+        });
     }
 
     /**
      * {@inheritDoc}
      */
     @Override
-    public void draw(final GuiGraphics graphics, final CharSequence value, final int argb) {
+    public void draw(final GuiGraphicsExtractor graphics, final CharSequence value, final int argb) {
         int tx = 0;
         for (int i = 0; i < value.length(); i++) {
             drawChar(graphics, argb, tx, value.charAt(i));
@@ -140,7 +142,7 @@ public abstract class BitmapFontRenderer implements FontRenderer {
 
     // --------------------------------------------------------------------- //
 
-    private void drawChar(final GuiGraphics graphics, final int argb, final int x, final char ch) {
+    private void drawChar(final GuiGraphicsExtractor graphics, final int argb, final int x, final char ch) {
         if (Character.isWhitespace(ch) || Character.isISOControl(ch)) {
             return;
         }

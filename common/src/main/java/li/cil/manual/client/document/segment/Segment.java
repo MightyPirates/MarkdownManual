@@ -1,6 +1,6 @@
 package li.cil.manual.client.document.segment;
 
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 
 import java.util.Optional;
 import java.util.regex.Pattern;
@@ -61,7 +61,7 @@ public interface Segment {
      * @param mouseY        the y mouse position.
      * @return the hovered interactive segment, if any.
      */
-    Optional<InteractiveSegment> render(final GuiGraphics graphics, final int segmentX, final int lineHeight, final int documentWidth, final int mouseX, final int mouseY);
+    Optional<InteractiveSegment> render(final GuiGraphicsExtractor graphics, final int segmentX, final int lineHeight, final int documentWidth, final int mouseX, final int mouseY);
 
     // ----------------------------------------------------------------------- //
 

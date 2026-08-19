@@ -1,16 +1,11 @@
-val modId: String by project
 val minecraftVersion: String = libs.versions.minecraft.get()
 val fabricApiVersion: String = libs.versions.fabric.api.get()
 val architecturyVersion: String = libs.versions.architectury.get()
 
-loom {
-    accessWidenerPath.set(project(":common").loom.accessWidenerPath)
-}
-
 dependencies {
-    modImplementation(libs.fabric.loader)
-    modApi(libs.fabric.api)
-    modApi(libs.fabric.architectury)
+    implementation(libs.fabric.loader)
+    api(libs.fabric.api)
+    api(libs.fabric.architectury)
 }
 
 tasks {
@@ -25,9 +20,5 @@ tasks {
         filesMatching("fabric.mod.json") {
             expand(properties)
         }
-    }
-
-    remapJar {
-        injectAccessWidener.set(true)
     }
 }

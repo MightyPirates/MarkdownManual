@@ -1,7 +1,7 @@
 package li.cil.manual.api;
 
 import li.cil.manual.api.util.MarkdownManualRegistryEntry;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 
 import java.util.List;
@@ -23,7 +23,7 @@ public interface Tab extends MarkdownManualRegistryEntry {
      *
      * @param graphics the current graphics context.
      */
-    void renderIcon(GuiGraphics graphics);
+    void renderIcon(GuiGraphicsExtractor graphics);
 
     /**
      * The (ideally localized) tooltip for the tab.

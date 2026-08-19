@@ -9,7 +9,7 @@ import li.cil.manual.client.document.DocumentRenderer;
 import li.cil.manual.client.document.segment.InteractiveSegment;
 import li.cil.manual.client.util.IterableUtils;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipPositioner;
@@ -75,8 +75,8 @@ public final class ManualScreen extends Screen {
     }
 
     @Override
-    public void render(final GuiGraphics graphics, final int mouseX, final int mouseY, final float partialTicks) {
-        renderTransparentBackground(graphics);
+    public void extractRenderState(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY, final float partialTicks) {
+        extractTransparentBackground(graphics);
 
         if (!Objects.equals(currentPath, model.peek())) {
             refreshPage();
@@ -92,7 +92,7 @@ public final class ManualScreen extends Screen {
         scrollButton.active = false;
 
         // Render tabs behind manual.
-        super.render(graphics, mouseX, mouseY, partialTicks);
+        super.extractRenderState(graphics, mouseX, mouseY, partialTicks);
 
         // Render manual background.
         final Rect2i windowRect = screenStyle.getWindowRect();
@@ -103,7 +103,7 @@ public final class ManualScreen extends Screen {
 
         // Render scroll button in front of manual.
         scrollButton.active = canScroll();
-        scrollButton.render(graphics, mouseX, mouseY, partialTicks);
+        scrollButton.extractRenderState(graphics, mouseX, mouseY, partialTicks);
 
         final Rect2i documentRect = screenStyle.getDocumentRect();
         final int documentX = leftPos + documentRect.getX();
@@ -207,7 +207,7 @@ public final class ManualScreen extends Screen {
 
     // --------------------------------------------------------------------- //
 
-    private void renderScrollbarTooltip(final GuiGraphics graphics, final int mouseX, final int mouseY) {
+    private void renderScrollbarTooltip(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY) {
         if (isCoordinateOverScrollBar(mouseX, mouseY)) {
             scrollButton.applyTooltip(graphics, mouseX, mouseY, false);
         }
@@ -311,7 +311,7 @@ public final class ManualScreen extends Screen {
         }
 
         @Override
-        protected void renderContents(final GuiGraphics graphics, final int mouseX, final int mouseY, final float partialTicks) {
+        protected void extractContents(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY, final float partialTicks) {
             if (isHoveredOrFocusedUsingKeyboard()) {
                 targetX = baseX;
             } else {
@@ -347,7 +347,7 @@ public final class ManualScreen extends Screen {
             updateTooltip(graphics, mouseX, mouseY);
         }
 
-        private void updateTooltip(final GuiGraphics graphics, final int mouseX, final int mouseY) {
+        private void updateTooltip(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY) {
             if (!isHoveredOrFocusedUsingKeyboard() || isDraggingScrollButton) {
                 return;
             }
@@ -382,7 +382,7 @@ public final class ManualScreen extends Screen {
         }
 
         @Override
-        protected void renderContents(final GuiGraphics graphics, final int mouseX, final int mouseY, final float partialTicks) {
+        protected void extractContents(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY, final float partialTicks) {
             setY(baseY + getScrollButtonY());
 
             final int vOffset = (isDraggingScrollButton || isHoveredOrFocusedUsingKeyboard()) ? height : 0;
@@ -391,13 +391,13 @@ public final class ManualScreen extends Screen {
             updateTooltip(graphics, mouseX, mouseY);
         }
 
-        public void applyTooltip(final GuiGraphics graphics, final int mouseX, final int mouseY, final boolean fixedY) {
+        public void applyTooltip(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY, final boolean fixedY) {
             if (canScroll()) {
                 graphics.setTooltipForNextFrame(font, getTooltipContent(), getClientTooltipPositioner(fixedY), mouseX, mouseY, true);
             }
         }
 
-        private void updateTooltip(final GuiGraphics graphics, final int mouseX, final int mouseY) {
+        private void updateTooltip(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY) {
             if (!isHoveredOrFocusedUsingKeyboard() && !isDraggingScrollButton) {
                 return;
             }
