@@ -1,3 +1,5 @@
+/* SPDX-License-Identifier: MIT */
+
 package li.cil.manual.api.render;
 
 import com.mojang.blaze3d.vertex.PoseStack;

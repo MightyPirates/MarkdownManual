@@ -3,13 +3,27 @@ val neoforgeVersion: String = libs.versions.neoforge.platform.get()
 val neoforgeLoaderVersion: String = libs.versions.neoforge.loader.get()
 val architecturyVersion: String = libs.versions.architectury.get()
 
+val devOnlyMods = configurations.create("devOnlyMods")
+
+loom {
+    runs {
+        named("client") { runDirectory.set(file("run/client")) }
+        named("server") { runDirectory.set(file("run/server")) }
+    }
+}
+
 repositories {
     maven("https://maven.neoforged.net/releases")
 }
 
+configurations.named("runtimeOnly") { extendsFrom(devOnlyMods) }
+
 dependencies {
     neoForge(libs.neoforge.platform)
     implementation(libs.neoforge.architectury)
+
+    // Not used by mod, just for dev convenience.
+    devOnlyMods(libs.jei.neoforge)
 }
 
 tasks {

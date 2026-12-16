@@ -7,18 +7,11 @@ plugins {
     alias(libs.plugins.spotless)
 }
 
-val modId: String by project
-val modVersion: String by project
-val mavenGroup: String by project
-val enabledPlatforms: String by project
+val modId = providers.gradleProperty("modId").get()
+val modVersion = providers.gradleProperty("modVersion").get()
+val mavenGroup = providers.gradleProperty("mavenGroup").get()
+val enabledPlatforms = providers.gradleProperty("enabledPlatforms").get()
 val minecraftVersion: String = libs.versions.minecraft.get()
-
-fun getGitRef(): String {
-    return providers.exec {
-        commandLine("git", "rev-parse", "--short", "HEAD")
-        isIgnoreExitValue = true
-    }.standardOutput.asText.get().trim()
-}
 
 subprojects {
     apply(plugin = "java")
@@ -26,7 +19,7 @@ subprojects {
     apply(plugin = rootProject.libs.plugins.architectury.get().pluginId)
     apply(plugin = rootProject.libs.plugins.loom.get().pluginId)
 
-    version = "${modVersion}+${getGitRef()}"
+    version = "${modVersion}+${gitRef()}"
     group = mavenGroup
     base.archivesName.set("${modId}-MC${minecraftVersion}-${project.name}")
 
@@ -40,8 +33,11 @@ subprojects {
 
     repositories {
         exclusiveContent {
-            forRepository { maven("https://cursemaven.com") }
-            filter { includeGroup("curse.maven") }
+            forRepository { maven("https://maven.blamejared.com") }
+            filter {
+                includeGroup("mezz.jei")
+                includeGroup("net.mezzdev.config")
+            }
         }
     }
 
@@ -50,53 +46,10 @@ subprojects {
         "compileOnly"("com.google.code.findbugs:jsr305:3.0.2")
     }
 
-    java {
-        sourceCompatibility = JavaVersion.VERSION_25
-        targetCompatibility = JavaVersion.VERSION_25
-    }
-
-    configure<PmdExtension> {
-        toolVersion = "7.26.0"
-        ruleSets = emptyList()
-        ruleSetFiles = rootProject.files("config/pmd/ruleset.xml")
-        isConsoleOutput = true
-        isIgnoreFailures = false
-    }
-
-    tasks.withType<Pmd>().configureEach {
-        exclude("**/mixin/**")
-        reports {
-            xml.required.set(false)
-            html.required.set(true)
-        }
-    }
-
-    tasks {
-        jar {
-            from(rootProject.file("LICENSE")) {
-                rename { "${it}_${modId}" }
-            }
-        }
-
-        withType<JavaCompile>().configureEach {
-            options.encoding = "utf-8"
-            options.release.set(25)
-            options.compilerArgs.addAll(
-                listOf(
-                    "-Xlint:all,-processing,-serial,-classfile,-this-escape",
-                    "-Xmaxwarns", "1000",
-                )
-            )
-        }
-    }
-
-    idea {
-        module {
-            for (exclude in arrayOf("out", "logs")) {
-                excludeDirs.add(file(exclude))
-            }
-        }
-    }
+    configureJava()
+    configurePmd()
+    embedLicenses()
+    configureIdeaExcludes()
 }
 
 val projectConfigurations = mapOf(
@@ -111,8 +64,14 @@ for (platform in enabledPlatforms.split(',')) {
             loader(platform)
         }
 
-        val common: Configuration by configurations.creating
-        val commonBundle: Configuration by configurations.creating
+        configure<LoomGradleExtensionAPI> {
+            runs {
+                named("client") { programArguments.addAll(devPlayerArgs()) }
+            }
+        }
+
+        val common = configurations.create("common")
+        val commonBundle = configurations.create("commonBundle")
 
         configurations {
             common.isCanBeResolved = true
@@ -146,16 +105,11 @@ for (platform in enabledPlatforms.split(',')) {
     }
 }
 
-tasks.register("lint") {
-    group = "verification"
-    description = "Runs Spotless and PMD across all modules."
-    dependsOn("spotlessCheck")
-    dependsOn(subprojects.map { "${it.path}:pmdMain" })
-}
-
 spotless {
     java {
-        target("*/src/*/java/li/cil/**/*.java")
+        target("**/src/*/java/li/cil/**/*.java")
+
+        licenseHeader("/* SPDX-License-Identifier: MIT */\n\n")
 
         endWithNewline()
         trimTrailingWhitespace()
@@ -163,4 +117,20 @@ spotless {
         indentWithSpaces()
         importOrder("", "javax|java", "\\#")
     }
+
+    format("packageInfo") {
+        target("**/src/*/java/li/cil/**/package-info.java")
+
+        licenseHeader("/* SPDX-License-Identifier: MIT */\n\n", "(/\\*\\*|//|@|package )")
+    }
 }
+
+tasks.named("build") {
+    dependsOn("apiJar", "apiSourcesJar")
+}
+
+serializeArchitecturyTransforms()
+registerPackageInfoTask()
+registerLintTask()
+registerApiJarTask(minecraftVersion, "li/cil/manual/api")
+configureMavenPublishing(minecraftVersion, "https://github.com/MightyPirates/MarkdownManual")
