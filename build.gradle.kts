@@ -156,6 +156,7 @@ tasks.named("build") {
     dependsOn("apiJar", "apiSourcesJar")
 }
 
+serializeArchitecturyTransforms()
 registerPackageInfoTask()
 registerLintTask()
 registerApiJarTask(minecraftVersion, "li/cil/manual/api")
