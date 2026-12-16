@@ -4,7 +4,7 @@ package li.cil.manual.api.render;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.OrderedSubmitNodeCollector;
 import net.minecraft.network.chat.Component;
 
 /**
@@ -25,7 +25,7 @@ public interface FontRenderer {
      * @param poseStack the current transform stack.
      * @param collector the collector to submit the string to.
      */
-    void submit(final CharSequence value, final int argb, final PoseStack poseStack, final SubmitNodeCollector collector);
+    void submit(final CharSequence value, final int argb, final PoseStack poseStack, final OrderedSubmitNodeCollector collector);
 
     /**
      * Draws a string at the origin of the current transform of the specified graphics context.

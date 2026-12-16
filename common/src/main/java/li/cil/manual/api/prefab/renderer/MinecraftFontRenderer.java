@@ -6,7 +6,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import li.cil.manual.api.render.FontRenderer;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.OrderedSubmitNodeCollector;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
 import net.minecraft.util.FormattedCharSequence;
@@ -23,7 +23,7 @@ public final class MinecraftFontRenderer implements FontRenderer {
     }
 
     @Override
-    public void submit(final CharSequence value, final int argb, final PoseStack poseStack, final SubmitNodeCollector collector) {
+    public void submit(final CharSequence value, final int argb, final PoseStack poseStack, final OrderedSubmitNodeCollector collector) {
         final FormattedCharSequence text = FormattedCharSequence.forward(value.toString(), Style.EMPTY);
         collector.submitText(poseStack, 0, 0, text, false, Font.DisplayMode.NORMAL, LightCoordsUtil.FULL_BRIGHT, argb, 0, 0);
     }

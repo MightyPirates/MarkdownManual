@@ -8,8 +8,8 @@ import it.unimi.dsi.fastutil.chars.Char2IntMap;
 import it.unimi.dsi.fastutil.chars.Char2IntOpenHashMap;
 import li.cil.manual.api.render.FontRenderer;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.renderer.OrderedSubmitNodeCollector;
 import net.minecraft.client.renderer.RenderPipelines;
-import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -46,7 +46,7 @@ public abstract class BitmapFontRenderer implements FontRenderer {
      * {@inheritDoc}
      */
     @Override
-    public void submit(final CharSequence value, final int argb, final PoseStack poseStack, final SubmitNodeCollector collector) {
+    public void submit(final CharSequence value, final int argb, final PoseStack poseStack, final OrderedSubmitNodeCollector collector) {
         final String text = value.toString();
         collector.submitCustomGeometry(poseStack, RenderTypes.text(getTextureLocation()), (pose, buffer) -> {
             float tx = 0f;
